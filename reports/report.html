@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Pruebas Automatizadas</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        h1 {
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 20px;
+        }
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .summary-box {
+            flex: 1;
+            min-width: 200px;
+            margin: 10px;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .total {
+            background-color: #3498db;
+            color: white;
+        }
+        .passed {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .failed {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .skipped {
+            background-color: #f39c12;
+            color: white;
+        }
+        .summary-box h3 {
+            margin: 0;
+            font-size: 16px;
+            color: inherit;
+        }
+        .summary-box p {
+            margin: 10px 0 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .progress-container {
+            height: 20px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            float: left;
+        }
+        .progress-passed {
+            background-color: #2ecc71;
+        }
+        .progress-failed {
+            background-color: #e74c3c;
+        }
+        .progress-skipped {
+            background-color: #f39c12;
+        }
+        .test-details {
+            margin-top: 30px;
+        }
+        .test-case {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .test-passed {
+            border-left: 5px solid #2ecc71;
+        }
+        .test-failed {
+            border-left: 5px solid #e74c3c;
+        }
+        .test-skipped {
+            border-left: 5px solid #f39c12;
+        }
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .test-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .test-time {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .test-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-passed {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .status-failed {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .status-skipped {
+            background-color: #f39c12;
+            color: white;
+        }
+        .test-error {
+            background-color: #ffeeee;
+            padding: 10px;
+            border-radius: 3px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .test-screenshot {
+            margin-top: 10px;
+        }
+        .test-screenshot img {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        .timestamp {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #7f8c8d;
+        }
+        .test-description {
+            margin: 10px 0;
+            font-style: italic;
+            color: #555;
+        }
+        .test-file {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .collapsible {
+            cursor: pointer;
+            padding: 10px;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 15px;
+            background-color: #f9f9f9;
+            border-radius: 3px;
+            margin-bottom: 10px;
+        }
+        .active, .collapsible:hover {
+            background-color: #eee;
+        }
+        .content {
+            padding: 0 18px;
+            display: none;
+            overflow: hidden;
+            background-color: #f9f9f9;
+            border-radius: 0 0 3px 3px;
+            margin-top: -10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Informe de Pruebas Automatizadas</h1>
+        
+        <div class="summary">
+            <div class="summary-box total">
+                <h3>Total de Pruebas</h3>
+                <p>32</p>
+            </div>
+            <div class="summary-box passed">
+                <h3>Pruebas Exitosas</h3>
+                <p>31</p>
+            </div>
+            <div class="summary-box failed">
+                <h3>Pruebas Fallidas</h3>
+                <p>1</p>
+            </div>
+            <div class="summary-box skipped">
+                <h3>Pruebas Omitidas</h3>
+                <p>0</p>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar progress-passed" style="width: 96.875%"></div>
+            <div class="progress-bar progress-failed" style="width: 3.125%"></div>
+            <div class="progress-bar progress-skipped" style="width: 0.0%"></div>
+        </div>
+        
+        <div class="test-details">
+            <h2>Detalles de las Pruebas</h2>
+            
+            <button type="button" class="collapsible">Pruebas de Inicio de Sesión</button>
+            <div class="content">
+                <div class="test-file">test_login.py</div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_login_successful</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que un usuario pueda iniciar sesión con credenciales válidas.</div>
+                <div class="test-time">Tiempo de ejecución: 15.74 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: login_successful.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_login_invalid_credentials</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se muestre un mensaje de error cuando se ingresan credenciales inválidas.</div>
+                <div class="test-time">Tiempo de ejecución: 9.73 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: login_invalid_credentials_error.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_login_empty_fields</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se muestren mensajes de validación cuando los campos obligatorios están vacíos.</div>
+                <div class="test-time">Tiempo de ejecución: 5.49 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: login_empty_fields_validation.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_login_max_length_email</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica el comportamiento del sistema cuando se ingresa un correo electrónico con la longitud máxima permitida.</div>
+                <div class="test-time">Tiempo de ejecución: 5.04 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: login_max_length_email_error.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_login_xss_attempt</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que el sistema maneje correctamente intentos de inyección XSS en los campos de inicio de sesión.</div>
+                <div class="test-time">Tiempo de ejecución: 5.68 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: login_xss_attempt_result.png</p>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="collapsible">Pruebas de Visualización de Libros</button>
+        <div class="content">
+            <div class="test-file">test_libros_visualizacion.py</div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_visualizacion_libros</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se muestren los libros en la página principal de libros con toda la información relevante.</div>
+                <div class="test-time">Tiempo de ejecución: 9.17 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_visualizacion_inicial.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_detalles_libro</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda ver los detalles de un libro al hacer clic en él.</div>
+                <div class="test-time">Tiempo de ejecución: 18.98 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_detalles.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_filtrar_por_categoria</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se puedan filtrar los libros por categoría.</div>
+                <div class="test-time">Tiempo de ejecución: 11.65 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_filtrar_categoria.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_ordenar_libros</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se puedan ordenar los libros por precio.</div>
+                <div class="test-time">Tiempo de ejecución: 8.01 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_ordenar.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_paginacion_libros</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que la paginación funcione correctamente.</div>
+                <div class="test-time">Tiempo de ejecución: 10.81 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_paginacion.png</p>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="collapsible">Pruebas de Visualización de Libros</button>
+        <div class="content">
+            <div class="test-file">test_libros_crud.py</div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_crear_libro_exitoso</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda crear un nuevo libro con todos los campos requeridos.</div>
+                <div class="test-time">Tiempo de ejecución: 6.99 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_crud_crear_exitoso.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_editar_libro_exitoso</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda editar un libro existente.</div>
+                <div class="test-time">Tiempo de ejecución: 11.74 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_crud_editar_exitoso.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_eliminar_libro_exitoso</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda eliminar un libro existente.</div>
+                <div class="test-time">Tiempo de ejecución: 14.46 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_crud_eliminar_exitoso.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_validacion_campos_libro</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se validen los campos obligatorios al crear o editar un libro.</div>
+                <div class="test-time">Tiempo de ejecución: 8.41 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: libros_crud_validacion.png</p>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="collapsible">Pruebas de Visualización de Libros</button>
+        <div class="content">
+            <div class="test-file">test_autores_visualizacion.py</div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_visualizacion_autores</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se muestren los autores en la página con toda la información relevante.</div>
+                <div class="test-time">Tiempo de ejecución: 17.50 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_visualizacion_inicial.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_detalles_autor</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda ver los detalles de un autor al hacer clic en él.</div>
+                <div class="test-time">Tiempo de ejecución: 12.97 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_detalles.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_filtrar_autores_por_pais</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se puedan filtrar los autores por país.</div>
+                <div class="test-time">Tiempo de ejecución: 4.44 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_filtrar_pais.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_paginacion_autores</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que la paginación de autores funcione correctamente.</div>
+                <div class="test-time">Tiempo de ejecución: 9.00 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_paginacion.png</p>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="collapsible">Pruebas de Visualización de Libros</button>
+        <div class="content">
+            <div class="test-file">test_autores_crud.py</div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_crear_autor_exitoso</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda crear un nuevo autor con todos los campos requeridos.</div>
+                <div class="test-time">Tiempo de ejecución: 11.25 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_crud_crear_exitoso.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_editar_autor_exitoso</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda editar un autor existente.</div>
+                <div class="test-time">Tiempo de ejecución: 12.56 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_crud_editar_exitoso.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_eliminar_autor_exitoso</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda eliminar un autor existente.</div>
+                <div class="test-time">Tiempo de ejecución: 16.27 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_crud_eliminar_exitoso.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_validacion_campos_autor</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se validen los campos obligatorios al crear o editar un autor.</div>
+                <div class="test-time">Tiempo de ejecución: 9.29 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: autores_crud_validacion.png</p>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="collapsible">Pruebas de Visualización de Libros</button>
+        <div class="content">
+            <div class="test-file">test_busqueda.py</div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_busqueda_libro_existente</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se puedan encontrar libros existentes mediante la búsqueda por título.</div>
+                <div class="test-time">Tiempo de ejecución: 12.15 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: busqueda_libro_existente.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_busqueda_autor_existente</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se puedan encontrar autores existentes mediante la búsqueda por nombre.</div>
+                <div class="test-time">Tiempo de ejecución: 17.59 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: busqueda_autor_existente.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_busqueda_categoria_existente</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se puedan encontrar libros de una categoría existente.</div>
+                <div class="test-time">Tiempo de ejecución: 3.81 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: busqueda_categoria_existente.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_busqueda_sin_resultados</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se muestre un mensaje adecuado cuando la búsqueda no produce resultados.</div>
+                <div class="test-time">Tiempo de ejecución: 9.48 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: busqueda_sin_resultados.png</p>
+                </div>
+            </div>
+            <div class="test-case test-failed">
+                <div class="test-header">
+                    <span class="test-name">test_busqueda_caracteres_especiales</span>
+                    <span class="test-status status-failed">failed</span>
+                </div>
+                <div class="test-description">Verifica que el sistema maneje correctamente las búsquedas con caracteres especiales sin generar errores.</div>
+                <div class="test-time">Tiempo de ejecución: 9.92 segundos</div>
+                <div class="test-error">AssertionError: No se manejaron correctamente los caracteres especiales en la búsqueda
+
+Expected: Mensaje de error controlado
+Actual: Error 500 Internal Server Error
+
+Traceback (most recent call last):
+  File "c:\Users\Antioquía\Desktop\proyecto final pw\app\api\tests\test_busqueda.py", line 205, in test_busqueda_caracteres_especiales
+    assert not check_element_exists(driver, By.CLASS_NAME, "error-500"), "La búsqueda con caracteres especiales generó un error 500"
+AssertionError: La búsqueda con caracteres especiales generó un error 500</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: busqueda_caracteres_especiales_error.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_busqueda_paginacion</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que la paginación funcione correctamente cuando hay muchos resultados de búsqueda.</div>
+                <div class="test-time">Tiempo de ejecución: 16.86 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: busqueda_paginacion.png</p>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="collapsible">Pruebas de Visualización de Libros</button>
+        <div class="content">
+            <div class="test-file">test_contacto.py</div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_enviar_contacto_exitoso</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda enviar un mensaje de contacto con todos los campos requeridos.</div>
+                <div class="test-time">Tiempo de ejecución: 11.92 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: contacto_exitoso.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_contacto_campos_vacios</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se muestren mensajes de validación cuando los campos obligatorios están vacíos.</div>
+                <div class="test-time">Tiempo de ejecución: 7.92 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: contacto_campos_vacios.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_contacto_email_invalido</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se valide el formato del correo electrónico en el formulario de contacto.</div>
+                <div class="test-time">Tiempo de ejecución: 7.56 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: contacto_email_invalido.png</p>
+                </div>
+            </div>
+            <div class="test-case test-passed">
+                <div class="test-header">
+                    <span class="test-name">test_contacto_mensaje_largo</span>
+                    <span class="test-status status-passed">passed</span>
+                </div>
+                <div class="test-description">Verifica que se pueda enviar un mensaje de contacto con un texto largo.</div>
+                <div class="test-time">Tiempo de ejecución: 8.96 segundos</div>
+                <div class="test-screenshot">
+                    <p>Captura de pantalla: contacto_mensaje_largo.png</p>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="collapsible">Pruebas de Visualización de Libros</button>
+        <div class="content">
+
+        </div>
+        
+        <div class="timestamp">
+            Informe generado el 08/08/2025 a las 01:27:45
+        </div>
+        
+        <div class="footer">
+            <p>Pruebas automatizadas con Selenium WebDriver y pytest</p>
+        </div>
+    </div>
+    
+    <script>
+        var coll = document.getElementsByClassName("collapsible");
+        var i;
+
+        for (i = 0; i < coll.length; i++) {
+            coll[i].addEventListener("click", function() {
+                this.classList.toggle("active");
+                var content = this.nextElementSibling;
+                if (content.style.display === "block") {
+                    content.style.display = "none";
+                } else {
+                    content.style.display = "block";
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+    

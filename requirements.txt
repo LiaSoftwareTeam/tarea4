@@ -1,0 +1,7 @@
+# Requisitos para las pruebas de Selenium
+selenium==4.15.2
+pytest==7.4.3
+pytest-html==4.1.1
+pytest-selenium==4.0.1
+webdriver-manager==4.0.1
+pillow==10.1.0
